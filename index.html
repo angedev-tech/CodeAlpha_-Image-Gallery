@@ -1,0 +1,39 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A photo gallery to explore by category.">
+  <title>My Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="intro">
+    <h1>My <em>Gallery</em></h1>
+    <p>Explore a collection of photographs, from the great outdoors to the details of everyday life.</p>
+    <nav class="filters" aria-label="Categories" id="filters"></nav>
+  </header>
+  <main class="collection" aria-label="Photo collection">
+    <p class="result-count" id="result-count" role="status"></p>
+    <div class="gallery" id="gallery"></div>
+    <p class="empty" id="empty" hidden>No photos in this category.</p>
+    <noscript>Enable JavaScript to view the gallery.</noscript>
+  </main>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="photo-title">
+    <button class="lightbox-button close" type="button" aria-label="Close" autofocus>×</button>
+    <figure class="photo">
+      <img id="large-image" alt="">
+      <figcaption class="photo-caption" aria-live="polite" aria-atomic="true">
+        <span id="photo-title"></span>
+        <span id="position"></span>
+      </figcaption>
+    </figure>
+    <div class="lightbox-nav" role="group" aria-label="Photo navigation">
+      <button class="lightbox-button previous" type="button" aria-label="Previous">←</button>
+      <button class="lightbox-button next" type="button" aria-label="Next">→</button>
+    </div>
+  </dialog>
+</body>
+</html>
+
