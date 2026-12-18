@@ -1,119 +1,83 @@
-﻿"use strict";
+"use strict";
 
-// Image paths are relative to index.html.
-const photos = [
-  { title: "At the Foot of the Peaks", category: "Nature", alt: "Mountain peaks overlooking a rugged landscape", source: "images/mountain-peaks.png" },
-  { title: "City Lines", category: "Architecture", alt: "An upward view of city buildings", source: "images/city-lines.png" },
-  { title: "Window to the World", category: "Technology", alt: "An open laptop on a desk", source: "images/window-to-the-world.png" },
-  { title: "Paris Getaway", category: "Travel", alt: "The Eiffel Tower above the rooftops of Paris", source: "images/paris-getaway.png" },
-  { title: "Direct Gaze", category: "Portraits", alt: "Close-up portrait of a woman", source: "images/direct-gaze.png" },
-  { title: "Under the Canopy", category: "Nature", alt: "Dense forest in shades of green", source: "images/under-the-canopy.png" },
-  { title: "Beyond the Facade", category: "Architecture", alt: "Facade of a building", source: "images/building-facade.png" },
-  { title: "Inside the Circuits", category: "Technology", alt: "Close-up of electronic components", source: "images/inside-the-circuits.png" },
-  { title: "Along the Water", category: "Travel", alt: "A canal lined with buildings in Venice", source: "images/venice-canal.png" },
-  { title: "A Quiet Moment", category: "Portraits", alt: "Portrait of a woman looking toward the camera", source: "images/quiet-moment.png" },
-  { title: "Misty Forest", category: "Nature", alt: "Trees in a woodland landscape", source: "images/misty-forest.png" },
-  { title: "Island Bound", category: "Travel", alt: "Coastal landscape in Southeast Asia", source: "images/island-bound.png" },
-];
+// Les composants sont chargés avec defer pour fonctionner aussi en ouverture locale.
+(() => {
+  const gallery = document.querySelector("photo-gallery");
+  const viewer = document.querySelector("photo-viewer");
+  if (!gallery.categories) return;
+  const supportsViewer = typeof viewer.dialog?.showModal === "function";
 
-const filters = document.querySelector("#filters");
-const gallery = document.querySelector("#gallery");
-const resultCount = document.querySelector("#result-count");
-const empty = document.querySelector("#empty");
-const lightbox = document.querySelector("#lightbox");
-const largeImage = document.querySelector("#large-image");
-const photoTitle = document.querySelector("#photo-title");
-const position = document.querySelector("#position");
-const previous = document.querySelector(".previous");
-const next = document.querySelector(".next");
-
-let visiblePhotos = [];
-let currentIndex = 0;
-let opener;
-
-function createCard(photo, index) {
-  const card = document.createElement("button");
-  card.className = "card";
-  card.type = "button";
-  card.setAttribute("aria-label", `Enlarge “${photo.title}” — ${photo.alt}`);
-  card.innerHTML = '<img><span class="card-caption"><span class="card-category"></span><span class="card-title"></span></span><span class="expand" aria-hidden="true">⤢</span>';
-
-  const thumbnail = card.querySelector("img");
-  thumbnail.alt = photo.alt;
-  thumbnail.loading = index < 4 ? "eager" : "lazy";
-  thumbnail.decoding = "async";
-  thumbnail.src = photo.source;
-  card.querySelector(".card-category").textContent = photo.category;
-  card.querySelector(".card-title").textContent = photo.title;
-  card.addEventListener("click", () => {
-    opener = card;
-    currentIndex = index;
-    showPhoto();
-    lightbox.showModal();
-  });
-  return card;
-}
-
-function selectCategory(category) {
-  visiblePhotos = category === "All" ? photos : photos.filter((photo) => photo.category === category);
-  for (const button of filters.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.textContent === category));
+  function select(key) {
+    if (key === gallery.category) return;
+    try {
+      history.pushState(null, "", "#" + key);
+    } catch {
+      location.hash = key;
+    }
+    gallery.select(key, true);
   }
-  gallery.replaceChildren(...visiblePhotos.map(createCard));
-  empty.hidden = visiblePhotos.length > 0;
-  resultCount.textContent = `${visiblePhotos.length} ${visiblePhotos.length > 1 ? "photos" : "photo"}`;
-}
 
-function showPhoto() {
-  const photo = visiblePhotos[currentIndex];
-  largeImage.alt = photo.alt;
-  largeImage.src = photo.source;
-  photoTitle.textContent = photo.title;
-  position.textContent = `${currentIndex + 1} / ${visiblePhotos.length}`;
-  // aria-disabled keeps the navigation button focusable at either end.
-  previous.setAttribute("aria-disabled", String(currentIndex === 0));
-  next.setAttribute("aria-disabled", String(currentIndex === visiblePhotos.length - 1));
-}
+  gallery.filters.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) select(button.dataset.category);
+  });
+  gallery.empty.querySelector("button").addEventListener("click", () => {
+    select("all");
+    gallery.categories.get("all").button.focus();
+  });
 
-function navigate(direction) {
-  const target = currentIndex + direction;
-  if (target < 0 || target >= visiblePhotos.length) return;
-  currentIndex = target;
-  showPhoto();
-}
+  // Les liens internes ne doivent pas effacer la catégorie partageable.
+  for (const link of document.querySelectorAll(".skip, footer a")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const destination = document.querySelector(link.hash);
+      destination.scrollIntoView();
+      destination.focus({ preventScroll: true });
+    });
+  }
 
-for (const category of ["All", "Nature", "Architecture", "Technology", "Travel", "Portraits"]) {
-  const button = document.createElement("button");
-  button.className = "filter";
-  button.type = "button";
-  button.textContent = category;
-  button.addEventListener("click", () => selectCategory(category));
-  filters.append(button);
-}
+  function restore() {
+    const key = location.hash.slice(1).toLowerCase();
+    const state = history.state;
+    if (supportsViewer && viewer.dialog.open && !state?.galleryPhoto) viewer.hide();
+    gallery.select(key);
+    if (!supportsViewer || !state?.galleryPhoto) return;
+    const index = gallery.visible.findIndex((photo) => photo.id === state.galleryPhoto);
+    if (index < 0) return;
+    const origin = gallery.visible.find((photo) => photo.id === state.origin);
+    viewer.show(gallery.visible, index, (origin || gallery.visible[index]).link);
+  }
+  window.addEventListener("popstate", restore);
+  window.addEventListener("hashchange", () => gallery.select(location.hash.slice(1).toLowerCase()));
+  if (!supportsViewer) return;
 
-previous.addEventListener("click", () => navigate(-1));
-next.addEventListener("click", () => navigate(1));
-lightbox.querySelector(".close").addEventListener("click", () => lightbox.close());
-
-// The native dialog handles Escape and keeps focus inside the lightbox.
-lightbox.addEventListener("keydown", (event) => {
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  event.preventDefault();
-  navigate(event.key === "ArrowLeft" ? -1 : 1);
-});
-
-let startedOutside = false;
-lightbox.addEventListener("pointerdown", (event) => {
-  startedOutside = event.target === lightbox;
-});
-lightbox.addEventListener("click", (event) => {
-  if (startedOutside && event.target === lightbox) lightbox.close();
-  startedOutside = false;
-});
-lightbox.addEventListener("close", () => {
-  startedOutside = false;
-  opener?.focus();
-});
-
-selectCategory("All");
-
+  for (const photo of gallery.photos) {
+    photo.link.setAttribute("aria-haspopup", "dialog");
+    photo.link.removeAttribute("aria-labelledby");
+    photo.link.setAttribute("aria-label", "View photo: " + photo.title + ". " + photo.alt);
+  }
+  gallery.grid.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const index = gallery.visible.findIndex((photo) => photo.link === link);
+    if (index < 0) return;
+    event.preventDefault();
+    const id = gallery.visible[index].id;
+    viewer.show(gallery.visible, index, link);
+    // Une seule entrée par ouverture, quel que soit le nombre de photos vues.
+    try {
+      history.pushState({ galleryPhoto: id, origin: id }, "");
+    } catch {
+      // Le dialogue reste utilisable si le navigateur interdit l'historique local.
+    }
+  });
+  viewer.addEventListener("photochange", (event) => {
+    if (history.state?.galleryPhoto) {
+      history.replaceState({ galleryPhoto: event.detail, origin: history.state.origin }, "");
+    }
+  });
+  viewer.addEventListener("dismiss", () => {
+    if (history.state?.galleryPhoto) history.back();
+  });
+  restore();
+})();

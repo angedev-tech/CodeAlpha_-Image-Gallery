@@ -1,39 +1,222 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A photo gallery to explore by category.">
-  <title>My Gallery</title>
+  <title>My Gallery — Nature, Architecture, Technology, Travel &amp; Portraits</title>
+  <meta name="description" content="Explore photographs of mountain valleys, city skylines, portraits and everyday details. Browse five collections and open each photograph at full size.">
+  <meta name="theme-color" content="#fafafa">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="My Gallery — A photographic collection">
+  <meta property="og:description" content="Explore nature, architecture, technology, travel and portrait photography.">
+  <meta property="og:image" content="images/full/mountain-peaks.webp">
+  <meta property="og:image:alt" content="A valley between snow-capped peaks, framed by evergreens.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="My Gallery — A photographic collection">
+  <meta name="twitter:description" content="Explore nature, architecture, technology, travel and portrait photography.">
+  <meta name="twitter:image" content="images/full/mountain-peaks.webp">
+  <meta name="twitter:image:alt" content="A valley between snow-capped peaks, framed by evergreens.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <script defer src="js/gallery.js"></script>
+  <script defer src="js/lightbox.js"></script>
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <header class="intro">
-    <h1>My <em>Gallery</em></h1>
-    <p>Explore a collection of photographs, from the great outdoors to the details of everyday life.</p>
-    <nav class="filters" aria-label="Categories" id="filters"></nav>
+  <a class="skip" href="#gallery">Skip to gallery</a>
+  <header class="intro page" id="top" tabindex="-1">
+    <h1>My Gallery</h1>
+    <p>A photographic collection of places, people and everyday details.</p>
   </header>
-  <main class="collection" aria-label="Photo collection">
-    <p class="result-count" id="result-count" role="status"></p>
-    <div class="gallery" id="gallery"></div>
-    <p class="empty" id="empty" hidden>No photos in this category.</p>
-    <noscript>Enable JavaScript to view the gallery.</noscript>
+
+  <main class="page">
+    <photo-gallery>
+      <div class="toolbar">
+        <!-- Sans script, chaque lien mène à la première photo de sa catégorie. -->
+        <nav aria-label="Jump to a category" id="filters">
+          <a href="#gallery" data-name="All">All <span>12</span></a>
+          <a href="#mountain-peaks" data-name="Nature">Nature <span>3</span></a>
+          <a href="#city-lines" data-name="Architecture">Architecture <span>2</span></a>
+          <a href="#window-to-the-world" data-name="Technology">Technology <span>2</span></a>
+          <a href="#paris-getaway" data-name="Travel">Travel <span>3</span></a>
+          <a href="#direct-gaze" data-name="Portraits">Portraits <span>2</span></a>
+        </nav>
+        <p role="status" aria-atomic="true" id="results">12 photos</p>
+      </div>
+
+      <!-- Chaque figure décrit un tirage. Son lien reste utilisable sans JavaScript. -->
+      <section id="gallery" aria-label="Photographs" tabindex="-1">
+        <figure id="mountain-peaks" data-category="Nature" style="--ratio: 1200 / 800">
+          <a href="images/full/mountain-peaks.webp" aria-labelledby="mountain-peaks-title">
+            <img src="images/medium/mountain-peaks.webp"
+                 srcset="images/thumbnails/mountain-peaks.webp 400w, images/medium/mountain-peaks.webp 800w, images/full/mountain-peaks.webp 1200w"
+                 sizes="(min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" fetchpriority="high" decoding="async"
+                 alt="A valley and a winding river between snow-capped peaks, framed by evergreens.">
+          </a>
+          <figcaption><span aria-hidden="true">01</span><span id="mountain-peaks-title">At the Foot of the Peaks</span></figcaption>
+        </figure>
+
+        <figure id="direct-gaze" data-category="Portraits" style="--ratio: 1200 / 1500">
+          <a href="images/full/direct-gaze.webp" aria-labelledby="direct-gaze-title">
+            <img src="images/medium/direct-gaze.webp"
+                 srcset="images/thumbnails/direct-gaze.webp 400w, images/medium/direct-gaze.webp 800w, images/full/direct-gaze.webp 1200w"
+                 sizes="auto, (min-width: 64rem) 23vw, (min-width: 44rem) 37vw, calc(100vw - 2rem)"
+                 width="1200" height="1500" loading="lazy" decoding="async"
+                 alt="A woman looks straight at the camera, her face lit in blue against a lavender background.">
+          </a>
+          <figcaption><span aria-hidden="true">05</span><span id="direct-gaze-title">Direct Gaze</span></figcaption>
+        </figure>
+
+        <figure id="city-lines" data-category="Architecture" style="--ratio: 1200 / 800">
+          <a href="images/full/city-lines.webp" aria-labelledby="city-lines-title">
+            <img src="images/medium/city-lines.webp"
+                 srcset="images/thumbnails/city-lines.webp 400w, images/medium/city-lines.webp 800w, images/full/city-lines.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" loading="lazy" decoding="async"
+                 alt="Glass towers converge around a patch of sky, with warm light in the windows below.">
+          </a>
+          <figcaption><span aria-hidden="true">02</span><span id="city-lines-title">City Lines</span></figcaption>
+        </figure>
+
+        <figure id="paris-getaway" data-category="Travel" style="--ratio: 1200 / 798">
+          <a href="images/full/paris-getaway.webp" aria-labelledby="paris-getaway-title">
+            <img src="images/medium/paris-getaway.webp"
+                 srcset="images/thumbnails/paris-getaway.webp 400w, images/medium/paris-getaway.webp 800w, images/full/paris-getaway.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="798" loading="lazy" decoding="async"
+                 alt="The Eiffel Tower rises above boats on the Seine under a pink and blue sky.">
+          </a>
+          <figcaption><span aria-hidden="true">04</span><span id="paris-getaway-title">Paris Getaway</span></figcaption>
+        </figure>
+
+        <figure id="under-the-canopy" data-category="Nature" style="--ratio: 1200 / 800">
+          <a href="images/full/under-the-canopy.webp" aria-labelledby="under-the-canopy-title">
+            <img src="images/medium/under-the-canopy.webp"
+                 srcset="images/thumbnails/under-the-canopy.webp 400w, images/medium/under-the-canopy.webp 800w, images/full/under-the-canopy.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" loading="lazy" decoding="async"
+                 alt="Daylight filters through mist and tall trees onto ferns in a dark forest.">
+          </a>
+          <figcaption><span aria-hidden="true">06</span><span id="under-the-canopy-title">Under the Canopy</span></figcaption>
+        </figure>
+
+        <figure id="window-to-the-world" data-category="Technology" style="--ratio: 1200 / 800">
+          <a href="images/full/window-to-the-world.webp" aria-labelledby="window-to-the-world-title">
+            <img src="images/medium/window-to-the-world.webp"
+                 srcset="images/thumbnails/window-to-the-world.webp 400w, images/medium/window-to-the-world.webp 800w, images/full/window-to-the-world.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" loading="lazy" decoding="async"
+                 alt="An open laptop on a wooden desk between gold file holders and a potted plant.">
+          </a>
+          <figcaption><span aria-hidden="true">03</span><span id="window-to-the-world-title">Window to the World</span></figcaption>
+        </figure>
+
+        <figure id="building-facade" data-category="Architecture" style="--ratio: 1200 / 800">
+          <a href="images/full/building-facade.webp" aria-labelledby="building-facade-title">
+            <img src="images/medium/building-facade.webp"
+                 srcset="images/thumbnails/building-facade.webp 400w, images/medium/building-facade.webp 800w, images/full/building-facade.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" loading="lazy" decoding="async"
+                 alt="An angular silver building extends over a glass entrance beneath a pale sky.">
+          </a>
+          <figcaption><span aria-hidden="true">07</span><span id="building-facade-title">Beyond the Facade</span></figcaption>
+        </figure>
+
+        <figure id="quiet-moment" data-category="Portraits" style="--ratio: 1200 / 1800">
+          <a href="images/full/quiet-moment.webp" aria-labelledby="quiet-moment-title">
+            <img src="images/medium/quiet-moment.webp"
+                 srcset="images/thumbnails/quiet-moment.webp 400w, images/medium/quiet-moment.webp 800w, images/full/quiet-moment.webp 1200w"
+                 sizes="auto, (min-width: 64rem) 23vw, (min-width: 44rem) 37vw, calc(100vw - 2rem)"
+                 width="1200" height="1800" loading="lazy" decoding="async"
+                 alt="A woman in black holds a strand of her hair against a dark grey backdrop.">
+          </a>
+          <figcaption><span aria-hidden="true">10</span><span id="quiet-moment-title">A Quiet Moment</span></figcaption>
+        </figure>
+
+        <figure id="inside-the-circuits" data-category="Technology" style="--ratio: 1200 / 800">
+          <a href="images/full/inside-the-circuits.webp" aria-labelledby="inside-the-circuits-title">
+            <img src="images/medium/inside-the-circuits.webp"
+                 srcset="images/thumbnails/inside-the-circuits.webp 400w, images/medium/inside-the-circuits.webp 800w, images/full/inside-the-circuits.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" loading="lazy" decoding="async"
+                 alt="A close view of a microchip surrounded by fine copper traces on a circuit board.">
+          </a>
+          <figcaption><span aria-hidden="true">08</span><span id="inside-the-circuits-title">Inside the Circuits</span></figcaption>
+        </figure>
+
+        <figure id="venice-canal" data-category="Travel" style="--ratio: 1200 / 800">
+          <a href="images/full/venice-canal.webp" aria-labelledby="venice-canal-title">
+            <img src="images/medium/venice-canal.webp"
+                 srcset="images/thumbnails/venice-canal.webp 400w, images/medium/venice-canal.webp 800w, images/full/venice-canal.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="800" loading="lazy" decoding="async"
+                 alt="A gondola passes waterfront buildings and a domed church on a canal in Venice.">
+          </a>
+          <figcaption><span aria-hidden="true">09</span><span id="venice-canal-title">Along the Water</span></figcaption>
+        </figure>
+
+        <figure id="island-bound" data-category="Travel" style="--ratio: 1200 / 1593">
+          <a href="images/full/island-bound.webp" aria-labelledby="island-bound-title">
+            <img src="images/medium/island-bound.webp"
+                 srcset="images/thumbnails/island-bound.webp 400w, images/medium/island-bound.webp 800w, images/full/island-bound.webp 1200w"
+                 sizes="auto, (min-width: 64rem) 23vw, (min-width: 44rem) 37vw, calc(100vw - 2rem)"
+                 width="1200" height="1593" loading="lazy" decoding="async"
+                 alt="A lakeside temple with tiered roofs and its reflection in the water below.">
+          </a>
+          <figcaption><span aria-hidden="true">12</span><span id="island-bound-title">Island Bound</span></figcaption>
+        </figure>
+
+        <figure id="misty-forest" data-category="Nature" style="--ratio: 1200 / 828">
+          <a href="images/full/misty-forest.webp" aria-labelledby="misty-forest-title">
+            <img src="images/medium/misty-forest.webp"
+                 srcset="images/thumbnails/misty-forest.webp 400w, images/medium/misty-forest.webp 800w, images/full/misty-forest.webp 1200w"
+                 sizes="auto, (min-width: 108rem) 630px, (min-width: 64rem) 40vw, (min-width: 44rem) 66vw, calc(100vw - 2rem)"
+                 width="1200" height="828" loading="lazy" decoding="async"
+                 alt="Evergreens and distant mountains reflected in a still lake beside a forest path.">
+          </a>
+          <figcaption><span aria-hidden="true">11</span><span id="misty-forest-title">Misty Forest</span></figcaption>
+        </figure>
+      </section>
+
+      <div id="empty" hidden>
+        <p>No photos in this category yet.</p>
+        <button type="button">Show all photos</button>
+      </div>
+    </photo-gallery>
   </main>
-  <dialog class="lightbox" id="lightbox" aria-labelledby="photo-title">
-    <button class="lightbox-button close" type="button" aria-label="Close" autofocus>×</button>
-    <figure class="photo">
-      <img id="large-image" alt="">
-      <figcaption class="photo-caption" aria-live="polite" aria-atomic="true">
-        <span id="photo-title"></span>
+
+  <footer class="page">
+    <span>My Gallery</span>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+
+  <photo-viewer>
+    <dialog aria-labelledby="photo-title" aria-describedby="position">
+      <div class="viewer-bar">
         <span id="position"></span>
-      </figcaption>
-    </figure>
-    <div class="lightbox-nav" role="group" aria-label="Photo navigation">
-      <button class="lightbox-button previous" type="button" aria-label="Previous">←</button>
-      <button class="lightbox-button next" type="button" aria-label="Next">→</button>
-    </div>
-  </dialog>
+        <button type="button" data-action="close" autofocus>Close <span aria-hidden="true">×</span></button>
+      </div>
+      <div class="stage">
+        <p class="feedback" role="status"></p>
+        <button type="button" data-action="retry" hidden>Try again</button>
+      </div>
+      <div class="details" aria-live="polite" aria-atomic="true">
+        <h2 id="photo-title"></h2>
+        <p id="photo-category"></p>
+        <span class="sr-only"></span>
+      </div>
+      <div class="controls" role="group" aria-label="Photo navigation">
+        <button type="button" data-action="previous" aria-label="Previous photo">
+          <span aria-hidden="true">←</span> Previous
+        </button>
+        <button type="button" data-action="next" aria-label="Next photo">
+          Next <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </dialog>
+  </photo-viewer>
 </body>
 </html>
-
