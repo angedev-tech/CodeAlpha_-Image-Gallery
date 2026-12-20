@@ -1,39 +1,257 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A photo gallery to explore by category.">
-  <title>My Gallery</title>
+  <title>FrameFlow — Interactive Image Gallery by Angelo</title>
+  <meta name="description" content="Explore FrameFlow, an interactive photography gallery featuring dynamic filtering, immersive image previews and responsive design, developed by Angelo.">
+  <meta name="author" content="Angelo">
+  <meta name="theme-color" content="#09090B">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FrameFlow — Interactive Image Gallery by Angelo">
+  <meta property="og:description" content="Explore FrameFlow, an interactive photography gallery by Angelo.">
+  <meta property="og:url" content="https://angedev-tech.github.io/CodeAlpha_-Image-Gallery/">
+  <meta property="og:image" content="https://angedev-tech.github.io/CodeAlpha_-Image-Gallery/images/full/mountain-peaks.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FrameFlow — Interactive Image Gallery by Angelo">
+  <meta name="twitter:description" content="Explore FrameFlow, an interactive photography gallery by Angelo.">
+  <meta name="twitter:image" content="https://angedev-tech.github.io/CodeAlpha_-Image-Gallery/images/full/mountain-peaks.webp">
+  <link rel="canonical" href="https://angedev-tech.github.io/CodeAlpha_-Image-Gallery/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2">
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <script>
+    try { if (localStorage.getItem("frameflow-theme") === "light") document.documentElement.dataset.theme = "light"; }
+    catch (_) {}
+  </script>
+  <script defer src="js/gallery.js"></script>
+  <script defer src="js/lightbox.js"></script>
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <header class="intro">
-    <h1>My <em>Gallery</em></h1>
-    <p>Explore a collection of photographs, from the great outdoors to the details of everyday life.</p>
-    <nav class="filters" aria-label="Categories" id="filters"></nav>
-  </header>
-  <main class="collection" aria-label="Photo collection">
-    <p class="result-count" id="result-count" role="status"></p>
-    <div class="gallery" id="gallery"></div>
-    <p class="empty" id="empty" hidden>No photos in this category.</p>
-    <noscript>Enable JavaScript to view the gallery.</noscript>
-  </main>
-  <dialog class="lightbox" id="lightbox" aria-labelledby="photo-title">
-    <button class="lightbox-button close" type="button" aria-label="Close" autofocus>×</button>
-    <figure class="photo">
-      <img id="large-image" alt="">
-      <figcaption class="photo-caption" aria-live="polite" aria-atomic="true">
-        <span id="photo-title"></span>
-        <span id="position"></span>
-      </figcaption>
-    </figure>
-    <div class="lightbox-nav" role="group" aria-label="Photo navigation">
-      <button class="lightbox-button previous" type="button" aria-label="Previous">←</button>
-      <button class="lightbox-button next" type="button" aria-label="Next">→</button>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="FrameFlow, back to top">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="5" y="5" width="34" height="34" rx="8"></rect>
+          <circle cx="22" cy="22" r="8"></circle>
+          <circle cx="22" cy="22" r="3"></circle>
+          <path d="M10 12h8M34 32h-8"></path>
+        </svg>
+        <span>FrameFlow</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#top" class="active">Home</a>
+        <a href="#gallery">Explore</a>
+        <a href="#collections">Collections</a>
+        <a href="#favorites" data-favorites-link>Favorites <span class="favorite-count">0</span></a>
+        <a href="#about">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-button search-trigger" type="button" aria-label="Search photos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+        </button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light mode">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg>
+        </button>
+        <a class="icon-button github-link" href="https://github.com/angedev-tech/CodeAlpha_-Image-Gallery" target="_blank" rel="noreferrer" aria-label="View source code on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.2-.35 6.5-1.6 6.5-7A5.4 5.4 0 0 0 20 4.3 5 5 0 0 0 19.9 1S18.7.65 16 2.5a13.4 13.4 0 0 0-7 0C6.3.65 5.1 1 5.1 1A5 5 0 0 0 5 4.3a5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.65 6.5 7a3.4 3.4 0 0 0-1 2.6V22"></path></svg>
+        </a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+      </div>
     </div>
-  </dialog>
+  </header>
+
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+    <button class="menu-close" type="button" aria-label="Close menu">×</button>
+    <a href="#top">Home</a>
+    <a href="#gallery">Explore</a>
+    <a href="#collections">Collections</a>
+    <a href="#favorites" data-favorites-link>Favorites <span class="favorite-count">0</span></a>
+    <a href="#about">About</a>
+  </nav>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-media">
+        <img src="images/full/mountain-peaks.webp" alt="" width="1200" height="800" fetchpriority="high">
+      </div>
+      <div class="hero-shade"></div>
+      <div class="hero-content page-shell">
+        <p class="eyebrow">CURATED PHOTOGRAPHY COLLECTION</p>
+        <h1 id="hero-title">Discover the <em>Extraordinary.</em></h1>
+        <p class="hero-description">Explore stunning photography, discover new perspectives and save the moments that inspire you.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#gallery">Explore Gallery</a>
+          <a class="button button-secondary" href="#collections">View Collections</a>
+        </div>
+      </div>
+      <div class="hero-controls">
+        <button type="button" data-hero="previous" aria-label="Previous hero photograph">←</button>
+        <span><b data-hero-current>01</b> / <span data-hero-total>12</span></span>
+        <button type="button" data-hero="next" aria-label="Next hero photograph">→</button>
+        <button type="button" data-hero="toggle" aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
+      </div>
+      <div class="hero-progress" aria-hidden="true"><span></span></div>
+      <a class="scroll-cue" href="#gallery" aria-label="Scroll to gallery"><span></span></a>
+    </section>
+
+    <photo-gallery>
+      <section class="gallery-section page-shell" id="gallery" tabindex="-1">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2>Explore <em>the frames.</em></h2>
+          </div>
+          <div class="view-switcher" aria-label="Gallery view">
+            <button type="button" data-view="grid" aria-label="Grid view" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+            </button>
+            <button type="button" data-view="masonry" aria-label="Masonry view" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="10"></rect><rect x="14" y="3" width="7" height="6"></rect><rect x="3" y="17" width="7" height="4"></rect><rect x="14" y="13" width="7" height="8"></rect></svg>
+            </button>
+            <button type="button" data-view="focus" aria-label="Focus view" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <label class="search-box" for="photo-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+            <input id="photo-search" type="search" placeholder="Search photos, categories..." autocomplete="off">
+            <button class="clear-search" type="button" aria-label="Clear search" hidden>×</button>
+          </label>
+          <p id="results" role="status" aria-live="polite" aria-atomic="true">12 photos</p>
+        </div>
+
+        <div id="filters" class="filters" aria-label="Photo categories"></div>
+
+        <section id="photo-grid" data-view="grid" aria-label="Photographs" tabindex="-1">
+          <!-- The figures are the durable source for all gallery data. -->
+          <figure id="mountain-peaks" data-category="Nature" data-keywords="mountains valley river peaks forest landscape" style="--ratio: 1200 / 800">
+            <a href="images/full/mountain-peaks.webp" aria-label="View At the Foot of the Peaks">
+              <img src="images/medium/mountain-peaks.webp" srcset="images/thumbnails/mountain-peaks.webp 400w, images/medium/mountain-peaks.webp 800w, images/full/mountain-peaks.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" fetchpriority="high" decoding="async" alt="A valley and winding river between snow-capped peaks, framed by evergreens.">
+            </a>
+            <figcaption><span>01</span><span>At the Foot of the Peaks</span></figcaption>
+            <div class="card-actions"><button type="button" data-action="favorite" aria-label="Add At the Foot of the Peaks to favorites">♡</button><button type="button" data-action="share" aria-label="Share At the Foot of the Peaks">↗</button><button type="button" data-action="open" aria-label="Enlarge At the Foot of the Peaks">⤢</button></div>
+          </figure>
+          <figure id="direct-gaze" data-category="Portraits" data-keywords="woman portrait face woman lavender blue" style="--ratio: 1200 / 1500">
+            <a href="images/full/direct-gaze.webp" aria-label="View Direct Gaze"><img src="images/medium/direct-gaze.webp" srcset="images/thumbnails/direct-gaze.webp 400w, images/medium/direct-gaze.webp 800w, images/full/direct-gaze.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async" alt="A woman looks straight at the camera, her face lit in blue against a lavender background."></a>
+            <figcaption><span>05</span><span>Direct Gaze</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Direct Gaze to favorites">♡</button><button type="button" data-action="share" aria-label="Share Direct Gaze">↗</button><button type="button" data-action="open" aria-label="Enlarge Direct Gaze">⤢</button></div>
+          </figure>
+          <figure id="city-lines" data-category="Architecture" data-keywords="city buildings towers glass skyline architecture" style="--ratio: 1200 / 800">
+            <a href="images/full/city-lines.webp" aria-label="View City Lines"><img src="images/medium/city-lines.webp" srcset="images/thumbnails/city-lines.webp 400w, images/medium/city-lines.webp 800w, images/full/city-lines.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="Glass towers converge around a patch of sky, with warm light in the windows below."></a>
+            <figcaption><span>02</span><span>City Lines</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add City Lines to favorites">♡</button><button type="button" data-action="share" aria-label="Share City Lines">↗</button><button type="button" data-action="open" aria-label="Enlarge City Lines">⤢</button></div>
+          </figure>
+          <figure id="paris-getaway" data-category="Travel" data-keywords="paris france Eiffel Tower Seine travel" style="--ratio: 1200 / 798">
+            <a href="images/full/paris-getaway.webp" aria-label="View Paris Getaway"><img src="images/medium/paris-getaway.webp" srcset="images/thumbnails/paris-getaway.webp 400w, images/medium/paris-getaway.webp 800w, images/full/paris-getaway.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="798" loading="lazy" decoding="async" alt="The Eiffel Tower rises above boats on the Seine under a pink and blue sky."></a>
+            <figcaption><span>04</span><span>Paris Getaway</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Paris Getaway to favorites">♡</button><button type="button" data-action="share" aria-label="Share Paris Getaway">↗</button><button type="button" data-action="open" aria-label="Enlarge Paris Getaway">⤢</button></div>
+          </figure>
+          <figure id="under-the-canopy" data-category="Nature" data-keywords="forest canopy trees mist fern nature" style="--ratio: 1200 / 800">
+            <a href="images/full/under-the-canopy.webp" aria-label="View Under the Canopy"><img src="images/medium/under-the-canopy.webp" srcset="images/thumbnails/under-the-canopy.webp 400w, images/medium/under-the-canopy.webp 800w, images/full/under-the-canopy.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="Daylight filters through mist and tall trees onto ferns in a dark forest."></a>
+            <figcaption><span>06</span><span>Under the Canopy</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Under the Canopy to favorites">♡</button><button type="button" data-action="share" aria-label="Share Under the Canopy">↗</button><button type="button" data-action="open" aria-label="Enlarge Under the Canopy">⤢</button></div>
+          </figure>
+          <figure id="window-to-the-world" data-category="Technology" data-keywords="laptop computer desk technology workspace" style="--ratio: 1200 / 800">
+            <a href="images/full/window-to-the-world.webp" aria-label="View Window to the World"><img src="images/medium/window-to-the-world.webp" srcset="images/thumbnails/window-to-the-world.webp 400w, images/medium/window-to-the-world.webp 800w, images/full/window-to-the-world.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="An open laptop on a wooden desk between gold file holders and a potted plant."></a>
+            <figcaption><span>03</span><span>Window to the World</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Window to the World to favorites">♡</button><button type="button" data-action="share" aria-label="Share Window to the World">↗</button><button type="button" data-action="open" aria-label="Enlarge Window to the World">⤢</button></div>
+          </figure>
+          <figure id="building-facade" data-category="Architecture" data-keywords="building facade architecture silver modern" style="--ratio: 1200 / 800">
+            <a href="images/full/building-facade.webp" aria-label="View Beyond the Facade"><img src="images/medium/building-facade.webp" srcset="images/thumbnails/building-facade.webp 400w, images/medium/building-facade.webp 800w, images/full/building-facade.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="An angular silver building extends over a glass entrance beneath a pale sky."></a>
+            <figcaption><span>07</span><span>Beyond the Facade</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Beyond the Facade to favorites">♡</button><button type="button" data-action="share" aria-label="Share Beyond the Facade">↗</button><button type="button" data-action="open" aria-label="Enlarge Beyond the Facade">⤢</button></div>
+          </figure>
+          <figure id="quiet-moment" data-category="Portraits" data-keywords="woman portrait quiet black hair" style="--ratio: 1200 / 1800">
+            <a href="images/full/quiet-moment.webp" aria-label="View A Quiet Moment"><img src="images/medium/quiet-moment.webp" srcset="images/thumbnails/quiet-moment.webp 400w, images/medium/quiet-moment.webp 800w, images/full/quiet-moment.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="1800" loading="lazy" decoding="async" alt="A woman in black holds a strand of her hair against a dark grey backdrop."></a>
+            <figcaption><span>10</span><span>A Quiet Moment</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add A Quiet Moment to favorites">♡</button><button type="button" data-action="share" aria-label="Share A Quiet Moment">↗</button><button type="button" data-action="open" aria-label="Enlarge A Quiet Moment">⤢</button></div>
+          </figure>
+          <figure id="inside-the-circuits" data-category="Technology" data-keywords="chip circuit board microchip copper technology" style="--ratio: 1200 / 800">
+            <a href="images/full/inside-the-circuits.webp" aria-label="View Inside the Circuits"><img src="images/medium/inside-the-circuits.webp" srcset="images/thumbnails/inside-the-circuits.webp 400w, images/medium/inside-the-circuits.webp 800w, images/full/inside-the-circuits.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="A close view of a microchip surrounded by fine copper traces on a circuit board."></a>
+            <figcaption><span>08</span><span>Inside the Circuits</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Inside the Circuits to favorites">♡</button><button type="button" data-action="share" aria-label="Share Inside the Circuits">↗</button><button type="button" data-action="open" aria-label="Enlarge Inside the Circuits">⤢</button></div>
+          </figure>
+          <figure id="venice-canal" data-category="Travel" data-keywords="venice italy canal gondola travel water" style="--ratio: 1200 / 800">
+            <a href="images/full/venice-canal.webp" aria-label="View Along the Water"><img src="images/medium/venice-canal.webp" srcset="images/thumbnails/venice-canal.webp 400w, images/medium/venice-canal.webp 800w, images/full/venice-canal.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="A gondola passes waterfront buildings and a domed church on a canal in Venice."></a>
+            <figcaption><span>09</span><span>Along the Water</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Along the Water to favorites">♡</button><button type="button" data-action="share" aria-label="Share Along the Water">↗</button><button type="button" data-action="open" aria-label="Enlarge Along the Water">⤢</button></div>
+          </figure>
+          <figure id="island-bound" data-category="Travel" data-keywords="temple island lake Asia travel reflection" style="--ratio: 1200 / 1593">
+            <a href="images/full/island-bound.webp" aria-label="View Island Bound"><img src="images/medium/island-bound.webp" srcset="images/thumbnails/island-bound.webp 400w, images/medium/island-bound.webp 800w, images/full/island-bound.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="1593" loading="lazy" decoding="async" alt="A lakeside temple with tiered roofs and its reflection in the water below."></a>
+            <figcaption><span>12</span><span>Island Bound</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Island Bound to favorites">♡</button><button type="button" data-action="share" aria-label="Share Island Bound">↗</button><button type="button" data-action="open" aria-label="Enlarge Island Bound">⤢</button></div>
+          </figure>
+          <figure id="misty-forest" data-category="Nature" data-keywords="mist lake forest mountain reflection nature" style="--ratio: 1200 / 828">
+            <a href="images/full/misty-forest.webp" aria-label="View Misty Forest"><img src="images/medium/misty-forest.webp" srcset="images/thumbnails/misty-forest.webp 400w, images/medium/misty-forest.webp 800w, images/full/misty-forest.webp 1200w" sizes="(min-width: 64rem) 33vw, (min-width: 44rem) 50vw, 100vw" width="1200" height="828" loading="lazy" decoding="async" alt="Evergreens and distant mountains reflected in a still lake beside a forest path."></a>
+            <figcaption><span>11</span><span>Misty Forest</span></figcaption><div class="card-actions"><button type="button" data-action="favorite" aria-label="Add Misty Forest to favorites">♡</button><button type="button" data-action="share" aria-label="Share Misty Forest">↗</button><button type="button" data-action="open" aria-label="Enlarge Misty Forest">⤢</button></div>
+          </figure>
+        </section>
+
+        <div id="empty" class="empty-state" hidden>
+          <span class="empty-icon">⌕</span>
+          <h3>No photos found</h3>
+          <p>Try another keyword or explore a different category.</p>
+          <button class="button button-primary" type="button" data-action="clear-filters">Clear Filters</button>
+        </div>
+      </section>
+
+      <section class="favorites-section page-shell" id="favorites" hidden>
+        <div class="section-heading"><div><p class="eyebrow">SAVED MOMENTS</p><h2>Your <em>Favorites.</em></h2></div></div>
+        <div class="favorites-grid" id="favorites-grid"></div>
+        <div class="empty-state" id="favorites-empty"><h3>Your favorites are empty</h3><p>Save photographs to build your personal collection.</p><a class="button button-primary" href="#gallery">Explore Gallery</a></div>
+      </section>
+
+      <section class="collections-section page-shell" id="collections">
+        <div class="section-heading"><div><p class="eyebrow">CURATED CATEGORIES</p><h2>Browse <em>Collections.</em></h2></div></div>
+        <div class="collections-grid" id="collections-grid"></div>
+      </section>
+    </photo-gallery>
+
+    <section class="about-section page-shell" id="about">
+      <div><p class="eyebrow">BEHIND THE PROJECT</p><h2>Behind <em>FrameFlow</em></h2></div>
+      <div class="about-copy">
+        <p>FrameFlow is an interactive photography gallery designed to make discovering and exploring images effortless.</p>
+        <p>Developed by Angelo as part of the CodeAlpha Front-End Development Internship, this project combines modern interface design, responsive layouts and interactive JavaScript functionality.</p>
+        <div class="tech-list" aria-label="Technologies used"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Git</span><span>GitHub Pages</span></div>
+        <a class="text-link" href="https://github.com/angedev-tech/CodeAlpha_-Image-Gallery" target="_blank" rel="noreferrer">View Source Code <span>↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div><a class="brand footer-brand" href="#top"><span>FrameFlow</span></a><p>Every frame tells a story.</p></div>
+      <nav aria-label="Footer navigation"><a href="#top">Home</a><a href="#gallery">Explore</a><a href="#collections">Collections</a><a href="#favorites" data-favorites-link>Favorites</a><a href="#about">About</a></nav>
+      <nav aria-label="External links"><a href="https://github.com/angedev-tech" target="_blank" rel="noreferrer">GitHub</a><a href="https://angedev-tech.github.io/" target="_blank" rel="noreferrer">Portfolio</a></nav>
+    </div>
+    <div class="page-shell footer-bottom"><p>Designed &amp; Developed by Angelo</p><p>Front-End Development Internship Project — CodeAlpha</p><p>© <span data-year></span> Angelo. All rights reserved.</p></div>
+  </footer>
+
+  <button class="back-to-top" type="button" aria-label="Back to top">↑</button>
+  <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <photo-viewer>
+    <dialog aria-labelledby="photo-title" aria-describedby="position">
+      <div class="viewer-bar">
+        <span id="position">1 / 12</span>
+        <div class="viewer-actions">
+          <button type="button" data-action="favorite" aria-label="Add to favorites">♡</button>
+          <button type="button" data-action="share" aria-label="Share photo">↗</button>
+          <button type="button" data-action="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" data-action="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" data-action="fullscreen" aria-label="Enter fullscreen">⛶</button>
+          <button type="button" data-action="slideshow" aria-label="Start slideshow" aria-pressed="false">▶</button>
+          <button type="button" data-action="close" aria-label="Close lightbox" autofocus>×</button>
+        </div>
+      </div>
+      <div class="stage"><p class="feedback" role="status"></p><button type="button" data-action="retry" hidden>Try again</button></div>
+      <div class="details"><h2 id="photo-title"></h2><p id="photo-category"></p><span class="sr-only"></span></div>
+      <div class="controls" role="group" aria-label="Photo navigation">
+        <button type="button" data-action="previous" aria-label="Previous photo">←</button>
+        <button type="button" data-action="next" aria-label="Next photo">→</button>
+      </div>
+    </dialog>
+  </photo-viewer>
 </body>
 </html>
-
