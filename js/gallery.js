@@ -1,97 +1,121 @@
 "use strict";
 
-// Le HTML est la source des données, y compris quand le script ne se charge pas.
 customElements.define("photo-gallery", class PhotoGallery extends HTMLElement {
   connectedCallback() {
     if (this.photos) return;
-    this.grid = this.querySelector("#gallery");
+    this.grid = this.querySelector("#photo-grid");
     this.filters = this.querySelector("#filters");
     this.results = this.querySelector("#results");
     this.empty = this.querySelector("#empty");
+    this.search = this.querySelector("#photo-search");
+    this.category = "all";
+    this.query = "";
     this.photos = Array.from(this.grid.querySelectorAll("figure"), (figure) => {
       const link = figure.querySelector("a");
       const image = link.querySelector("img");
-      const title = figure.querySelector("figcaption span:last-child").textContent;
       return {
-        id: figure.id, category: figure.dataset.category, title,
-        src: link.getAttribute("href"), thumbnail: image.getAttribute("src"),
-        alt: image.alt, width: Number(image.getAttribute("width")),
-        height: Number(image.getAttribute("height")), figure, link
+        id: figure.id,
+        category: figure.dataset.category,
+        title: figure.querySelector("figcaption span:last-child").textContent,
+        src: link.getAttribute("href"),
+        thumbnail: image.getAttribute("src"),
+        alt: image.alt,
+        keywords: figure.dataset.keywords || "",
+        width: Number(image.getAttribute("width")),
+        height: Number(image.getAttribute("height")),
+        figure,
+        link
       };
     });
 
-    const names = new Set(Array.from(this.filters.children, (link) => link.dataset.name));
-    for (const photo of this.photos) names.add(photo.category);
-    const buttons = document.createDocumentFragment();
+    const categories = ["All Photos", ...new Set(this.photos.map((photo) => photo.category))];
     this.categories = new Map();
-    for (const name of names) {
-      const key = name.toLowerCase();
-      const photos = this.photos.filter((photo) => key === "all" || photo.category === name);
+    const fragment = document.createDocumentFragment();
+    categories.forEach((name) => {
+      const key = name === "All Photos" ? "all" : name.toLowerCase();
+      const photos = name === "All Photos" ? this.photos : this.photos.filter((photo) => photo.category === name);
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.category = key;
-      button.setAttribute("aria-controls", "gallery");
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-controls", "photo-grid");
       const count = document.createElement("span");
-      count.textContent = photos.length;
-      button.append(name, " ", count);
+      count.textContent = String(photos.length);
+      button.append(document.createTextNode(name), count);
       this.categories.set(key, { name, photos, button });
-      buttons.append(button);
-    }
-
-    this.grid.addEventListener("error", (event) => this.showError(event.target), true);
-    this.grid.addEventListener("click", (event) => {
-      const retry = event.target.closest(".thumbnail-error button");
-      if (!retry) return;
-      const figure = retry.closest("figure");
-      const link = figure.querySelector("a");
-      const image = link.querySelector("img");
-      retry.parentElement.remove();
-      image.hidden = false;
-      link.focus({ preventScroll: true });
-      image.srcset = image.getAttribute("srcset");
+      fragment.append(button);
     });
-    for (const image of this.grid.querySelectorAll("img")) {
-      if (image.complete && !image.naturalWidth) this.showError(image);
-    }
-    this.select(location.hash.slice(1).toLowerCase());
-    this.filters.replaceChildren(buttons);
-    this.filters.setAttribute("aria-label", "Photo categories");
-    this.grid.addEventListener("animationend", () => this.grid.classList.remove("changed"));
+    this.filters.replaceChildren(fragment);
+    this.filters.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-category]");
+      if (button) this.select(button.dataset.category, true);
+    });
+
+    this.search.addEventListener("input", () => {
+      this.query = this.normalize(this.search.value);
+      this.apply();
+    });
+    this.search.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.search.value = "";
+        this.query = "";
+        this.apply();
+        this.search.blur();
+      }
+    });
+    this.querySelector(".clear-search").addEventListener("click", () => {
+      this.search.value = "";
+      this.query = "";
+      this.search.focus();
+      this.apply();
+    });
+    this.empty.querySelector('[data-action="clear-filters"]').addEventListener("click", () => {
+      this.search.value = "";
+      this.query = "";
+      this.select("all", true);
+      this.search.focus();
+    });
+    this.apply();
+  }
+
+  normalize(value) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
   }
 
   select(key, animate = false) {
     if (!this.categories.has(key)) key = "all";
-    if (key === this.category) return;
-    const { name, photos } = this.categories.get(key);
     this.category = key;
-    this.visible = photos;
-    this.grid.dataset.category = key;
     for (const [id, entry] of this.categories) {
       entry.button.setAttribute("aria-pressed", String(id === key));
     }
-    for (const photo of this.photos) {
-      photo.figure.hidden = key !== "all" && photo.category !== name;
+    this.apply(animate);
+  }
+
+  apply(animate = false) {
+    const categoryPhotos = this.category === "all"
+      ? this.photos
+      : this.photos.filter((photo) => this.category === this.normalize(photo.category));
+    this.visible = categoryPhotos.filter((photo) => {
+      if (!this.query) return true;
+      const haystack = this.normalize(`${photo.title} ${photo.category} ${photo.keywords} ${photo.alt}`);
+      return haystack.includes(this.query);
+    });
+
+    const visibleIds = new Set(this.visible.map((photo) => photo.id));
+    for (const photo of this.photos) photo.figure.hidden = !visibleIds.has(photo.id);
+    this.empty.hidden = this.visible.length > 0;
+    this.results.textContent = `${this.visible.length} ${this.visible.length === 1 ? "photo" : "photos"}`;
+    this.querySelector(".clear-search").hidden = !this.search.value;
+    if (animate) {
+      this.grid.classList.remove("changed");
+      void this.grid.offsetWidth;
+      this.grid.classList.add("changed");
     }
-    this.empty.hidden = photos.length > 0;
-    const label = document.createElement("span");
-    label.className = "sr-only";
-    label.textContent = name + ", ";
-    this.results.replaceChildren(label, photos.length + (photos.length === 1 ? " photo" : " photos"));
-    if (animate) this.grid.classList.add("changed");
   }
 
   showError(image) {
-    if (!(image instanceof HTMLImageElement) || image.hidden) return;
-    image.hidden = true;
-    const message = document.createElement("div");
-    message.className = "thumbnail-error";
-    const status = document.createElement("p");
-    status.setAttribute("role", "status");
-    status.textContent = "Preview unavailable. Check your connection.";
-    const retry = document.createElement("button");
-    retry.type = "button";
-    retry.textContent = "Try again";
-    message.append(status, retry);
-    image.parentElement.after(message);
+    if (!(image instanceof HTMLImageElement)) return;
+    image.alt = "Preview unavailable";
   }
 });
