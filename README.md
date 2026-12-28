@@ -1,6 +1,6 @@
-# FrameFlow
+# Galery
 
-FrameFlow is a premium, responsive photography gallery developed by Angelo as part of the CodeAlpha Front-End Development Internship.
+Galery is a premium, responsive photography gallery developed by Angelo as part of the CodeAlpha Front-End Development Internship.
 
 **Live demo:** https://angedev-tech.github.io/CodeAlpha_-Image-Gallery/
 
@@ -9,10 +9,10 @@ FrameFlow is a premium, responsive photography gallery developed by Angelo as pa
 - Dynamic photography gallery with 12 optimized WebP photographs
 - Category filters, instant search and live result counts
 - Grid, masonry and focus view modes
-- Persistent favorites using `frameflow-favorites`
+- Persistent favorites using `galery-favorites`
 - Native lightbox with keyboard navigation, zoom, fullscreen and slideshow
 - Touch navigation and responsive layouts
-- Dark and light themes with `frameflow-theme`
+- Dark and light themes with `galery-theme`
 - Collections, share links and toast notifications
 - Semantic HTML, focus management and reduced-motion support
 

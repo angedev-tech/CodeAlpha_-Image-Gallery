@@ -3,9 +3,9 @@
 (() => {
   const gallery = document.querySelector("photo-gallery");
   const viewer = document.querySelector("photo-viewer");
-  const favoritesKey = "frameflow-favorites";
-  const themeKey = "frameflow-theme";
-  const viewKey = "frameflow-view";
+  const favoritesKey = "galery-favorites";
+  const themeKey = "galery-theme";
+  const viewKey = "galery-view";
   let favorites = new Set();
 
   function readStorage(key, fallback) {

@@ -1,6 +1,6 @@
-# FrameFlow LinkedIn Demo — 60 to 75 Seconds
+# Galery LinkedIn Demo — 60 to 75 Seconds
 
-1. **0–6 seconds:** Open FrameFlow at 1920 × 1080. Pause briefly on the FrameFlow logo and hero.
+1. **0–6 seconds:** Open Galery at 1920 × 1080. Pause briefly on the Galery logo and hero.
 2. **6–12 seconds:** Start the Explore Gallery button and show the page scrolling into the collection.
 3. **12–20 seconds:** Switch category filters, such as Nature, Architecture and Portraits.
 4. **20–27 seconds:** Demonstrate instant search by typing “forest”, then clear the search.
